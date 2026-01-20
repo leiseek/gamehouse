@@ -1,0 +1,32 @@
+{
+  "name": "h5-game-hall",
+  "version": "1.0.0",
+  "description": "H5游戏大厅系统 - 支持棋牌、Blackjack、德州扑克",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "server": "nodemon server/index.js",
+    "client": "cd client && npm run dev",
+    "admin": "cd admin && npm run dev",
+    "install-all": "npm install && cd client && npm install && cd ../admin && npm install"
+  },
+  "keywords": ["game", "poker", "casino", "h5"],
+  "author": "CTO.new",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2",
+    "mongoose": "^7.5.0",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "uuid": "^9.0.0",
+    "node-cron": "^3.0.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1",
+    "concurrently": "^8.2.0"
+  }
+}
