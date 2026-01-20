@@ -10,7 +10,7 @@ router.post('/create', auth, async (req, res) => {
     const { gameType, settings } = req.body;
     const userId = req.user.userId;
 
-    if (!gameType || !['poker', 'blackjack', 'mahjong'].includes(gameType)) {
+    if (!gameType || !['poker', 'blackjack', 'mahjong', 'doudizhu', 'guandan', 'zhajinhua', 'baccarat'].includes(gameType)) {
       return res.status(400).json({
         success: false,
         message: '无效的游戏类型'

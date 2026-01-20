@@ -9,7 +9,15 @@
     "server": "nodemon server/index.js",
     "client": "cd client && npm run dev",
     "admin": "cd admin && npm run dev",
-    "install-all": "npm install && cd client && npm install && cd ../admin && npm install"
+    "install-all": "npm install && cd client && npm install && cd ../admin && npm install && cd test && npm install && cd ..",
+    "test": "cd test && npm test && cd ..",
+    "test:watch": "cd test && npm run test:watch && cd ..",
+    "test:coverage": "cd test && npm run test:coverage && cd ..",
+    "build": "cd client && npm run build && cd ../admin && npm run build",
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f"
   },
   "keywords": ["game", "poker", "casino", "h5"],
   "author": "CTO.new",

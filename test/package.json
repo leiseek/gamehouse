@@ -1,0 +1,26 @@
+{
+  "name": "h5-game-hall-tests",
+  "version": "1.0.0",
+  "description": "Test suite for H5 Game Hall",
+  "scripts": {
+    "test": "jest --coverage",
+    "test:watch": "jest --watch",
+    "test:verbose": "jest --verbose"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "setupFilesAfterEnv": ["<rootDir>/setup.js"],
+    "collectCoverageFrom": [
+      "../server/**/*.js",
+      "!../server/node_modules/**"
+    ],
+    "testMatch": [
+      "**/*.test.js"
+    ]
+  },
+  "dependencies": {
+    "jest": "^29.7.0",
+    "mongodb-memory-server": "^9.1.1",
+    "supertest": "^6.3.3"
+  }
+}

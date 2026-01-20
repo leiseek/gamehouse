@@ -1,6 +1,6 @@
 class CardDeck {
   constructor() {
-    this.suits = ['♠', '♥', '♦', '♣'];
+    this.suits = ['spades', 'hearts', 'diamonds', 'clubs'];
     this.ranks = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
     this.values = {
       '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10,
@@ -21,6 +21,21 @@ class CardDeck {
         });
       }
     }
+  }
+
+  addJokers() {
+    // Add small joker
+    this.deck.push({
+      suit: 'joker',
+      rank: 'joker_small',
+      value: 15
+    });
+    // Add big joker
+    this.deck.push({
+      suit: 'joker',
+      rank: 'joker_big',
+      value: 16
+    });
   }
 
   shuffle() {
