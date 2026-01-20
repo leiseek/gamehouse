@@ -1,0 +1,122 @@
+version: '3.8'
+
+services:
+  # MongoDB Database
+  mongodb:
+    image: mongo:6.0
+    container_name: game-hall-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-gamehall2024}
+      MONGO_INITDB_DATABASE: game-hall
+    networks:
+      - game-hall-network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 10s
+      retries: 5
+
+  # Backend Server
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    container_name: game-hall-server
+    restart: unless-stopped
+    ports:
+      - "${SERVER_PORT:-3001}:3001"
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      MONGODB_URI: mongodb://admin:${MONGO_PASSWORD:-gamehall2024}@mongodb:27017/game-hall?authSource=admin
+      JWT_SECRET: ${JWT_SECRET:-your-production-jwt-secret-key-change-this}
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:3000}
+      ADMIN_URL: ${ADMIN_URL:-http://localhost:3002}
+    volumes:
+      - ./server:/app/server
+      - /app/server/node_modules
+      - ./uploads:/app/uploads
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - game-hall-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Client (H5 Game Hall)
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: game-hall-client
+    restart: unless-stopped
+    ports:
+      - "${CLIENT_PORT:-3000}:80"
+    environment:
+      VITE_API_URL: ${API_URL:-http://localhost:3001}
+      NODE_ENV: production
+    depends_on:
+      - server
+    networks:
+      - game-hall-network
+
+  # Admin Panel
+  admin:
+    build:
+      context: ./admin
+      dockerfile: Dockerfile
+    container_name: game-hall-admin
+    restart: unless-stopped
+    ports:
+      - "${ADMIN_PORT:-3002}:80"
+    environment:
+      VITE_API_URL: ${API_URL:-http://localhost:3001}
+      NODE_ENV: production
+    depends_on:
+      - server
+    networks:
+      - game-hall-network
+
+  # Nginx Reverse Proxy (Optional, for production)
+  nginx:
+    image: nginx:alpine
+    container_name: game-hall-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - ./client/dist:/usr/share/nginx/html/client:ro
+      - ./admin/dist:/usr/share/nginx/html/admin:ro
+    depends_on:
+      - client
+      - admin
+      - server
+    networks:
+      - game-hall-network
+    profiles:
+      - production
+
+volumes:
+  mongodb_data:
+    driver: local
+  mongodb_config:
+    driver: local
+
+networks:
+  game-hall-network:
+    driver: bridge

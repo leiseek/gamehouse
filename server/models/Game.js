@@ -4,7 +4,7 @@ const gameSchema = new mongoose.Schema({
   gameType: {
     type: String,
     required: true,
-    enum: ['poker', 'blackjack', 'mahjong']
+    enum: ['poker', 'blackjack', 'mahjong', 'doudizhu', 'guandan', 'zhajinhua', 'baccarat']
   },
   gameId: {
     type: String,
