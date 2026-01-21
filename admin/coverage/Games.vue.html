@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">80.82% </span>
+                <span class="strong">93.15% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>59/73</span>
+                <span class='fraction'>68/73</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">50% </span>
+                <span class="strong">62.5% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>3/6</span>
+                <span class='fraction'>5/8</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">33.33% </span>
+                <span class="strong">66.66% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>2/6</span>
+                <span class='fraction'>4/6</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">80.82% </span>
+                <span class="strong">93.15% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>59/73</span>
+                <span class='fraction'>68/73</span>
             </div>
         
             
@@ -165,7 +165,25 @@
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
@@ -175,31 +193,13 @@
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
@@ -244,10 +244,10 @@ const fetchGames = async () =&gt; {
   }
 };
 &nbsp;
-const onRefresh = <span class="fstat-no" title="function not covered" >async () =&gt; {</span>
-<span class="cstat-no" title="statement not covered" >  await fetchGames();</span>
-<span class="cstat-no" title="statement not covered" >  refreshing.value = false;</span>
-<span class="cstat-no" title="statement not covered" >};</span>
+const onRefresh = async () =&gt; {
+  await fetchGames();
+  refreshing.value = false;
+};
 &nbsp;
 const getStatusType = (status) =&gt; {
   switch (status) {
@@ -258,18 +258,18 @@ const getStatusType = (status) =&gt; {
   }
 };
 &nbsp;
-const handleTerminate = <span class="fstat-no" title="function not covered" >(game) =&gt; {</span>
-<span class="cstat-no" title="statement not covered" >  showConfirmDialog({</span>
-<span class="cstat-no" title="statement not covered" >    title: '强制结束游戏',</span>
-<span class="cstat-no" title="statement not covered" >    message: `确定要强制结束游戏 ${game.gameId} 吗？`</span>
-<span class="cstat-no" title="statement not covered" >  }).then(async () =&gt; {</span>
+const handleTerminate = (game) =&gt; {
+  showConfirmDialog({
+    title: '强制结束游戏',
+    message: `确定要强制结束游戏 ${game.gameId} 吗？`
+  }).then(async () =&gt; {
 <span class="cstat-no" title="statement not covered" >    const res = await terminateGame(game.gameId);</span>
 <span class="cstat-no" title="statement not covered" >    if (res.success) {</span>
 <span class="cstat-no" title="statement not covered" >      showToast('操作成功');</span>
 <span class="cstat-no" title="statement not covered" >      game.status = 'finished';</span>
 <span class="cstat-no" title="statement not covered" >    }</span>
-<span class="cstat-no" title="statement not covered" >  }).catch(() =&gt; {});</span>
-<span class="cstat-no" title="statement not covered" >};</span>
+  }).catch(() =&gt; {});
+};
 &nbsp;
 onMounted(() =&gt; {
   fetchGames();
@@ -289,7 +289,7 @@ onMounted(() =&gt; {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-01-21T00:45:25.580Z
+                at 2026-01-21T01:36:48.353Z
             </div>
         <script src="prettify.js"></script>
         <script>

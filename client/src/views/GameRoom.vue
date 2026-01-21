@@ -27,7 +27,8 @@
 
         <!-- Center Game Area -->
         <div class="center-area">
-          <PokerGame v-if="gameType === 'poker' || gameType === 'zhajinhua'" :pot="pot" :communityCards="communityCards" />
+          <PokerGame v-if="gameType === 'poker'" :pot="pot" :communityCards="communityCards" />
+          <ZhajinhuaGame v-else-if="gameType === 'zhajinhua'" :pot="pot" :round="roundNumber" />
           <BlackjackGame v-else-if="gameType === 'blackjack'" :dealerCards="dealerCards" :dealerScore="dealerScore" :pot="pot" />
           <DoudizhuGame v-else-if="gameType === 'doudizhu' || gameType === 'guandan'" :dizhuCards="extraCards" :showDizhuCards="true" :multiplier="multiplier" :lastMove="lastMove" />
           <BaccaratGame v-else-if="gameType === 'baccarat'" 
@@ -103,7 +104,9 @@ import Chat from '../components/game/Chat.vue';
 import PokerGame from '../components/games/PokerGame.vue';
 import BlackjackGame from '../components/games/BlackjackGame.vue';
 import DoudizhuGame from '../components/games/DoudizhuGame.vue';
+import ZhajinhuaGame from '../components/games/ZhajinhuaGame.vue';
 import { showConfirmDialog, showToast } from 'vant';
+import confetti from 'canvas-confetti';
 
 const route = useRoute();
 const router = useRouter();
@@ -136,6 +139,7 @@ const extraCards = ref([]);
 const multiplier = ref(1);
 const lastMove = ref(null);
 const myBet = ref(null);
+const roundNumber = ref(1);
 const chatMessages = ref([]);
 
 const gameTitle = computed(() => {
@@ -227,6 +231,7 @@ onMounted(() => {
     extraCards.value = state.extraCards || [];
     multiplier.value = state.multiplier || 1;
     lastMove.value = state.lastMove || null;
+    roundNumber.value = state.round || 1;
     
     const me = state.players.find(p => p.userId === userStore.user?._id);
     if (me) {
@@ -278,6 +283,18 @@ onMounted(() => {
   socket.on('game:finished', (data) => {
     gameStatus.value = 'finished';
     if (timer) clearInterval(timer);
+    
+    // Check if I won
+    const me = players.value.find(p => p.userId === userStore.user?._id);
+    if (data.winners && data.winners.some(w => w.userId === userStore.user?._id)) {
+      confetti({
+        particleCount: 150,
+        spread: 70,
+        origin: { y: 0.6 }
+      });
+      showToast({ message: '恭喜获胜！', icon: 'award-o', duration: 5000 });
+    }
+
     showConfirmDialog({
       title: '对局结果',
       message: '对局已结束，请查看结算界面',

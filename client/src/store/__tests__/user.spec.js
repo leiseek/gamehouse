@@ -37,6 +37,29 @@ describe('User Store', () => {
     expect(userStore.user.username).toBe('testuser');
   });
 
+  it('handles failed login', async () => {
+    const userStore = useUserStore();
+    userApi.login.mockResolvedValue({
+      success: false,
+      message: 'Invalid credentials'
+    });
+
+    const result = await userStore.login('testuser', 'password');
+    expect(result.success).toBe(false);
+    expect(result.message).toBe('Invalid credentials');
+  });
+
+  it('handles login exception', async () => {
+    const userStore = useUserStore();
+    userApi.login.mockRejectedValue({
+      response: { data: { message: 'Network error' } }
+    });
+
+    const result = await userStore.login('testuser', 'password');
+    expect(result.success).toBe(false);
+    expect(result.message).toBe('Network error');
+  });
+
   it('fetches profile', async () => {
     const userStore = useUserStore();
     userApi.getProfile.mockResolvedValue({
@@ -46,6 +69,13 @@ describe('User Store', () => {
 
     await userStore.fetchProfile();
     expect(userStore.user.gold).toBe(2000);
+  });
+
+  it('handles profile fetch error', async () => {
+    const userStore = useUserStore();
+    userApi.getProfile.mockRejectedValue(new Error('Fetch failed'));
+    await userStore.fetchProfile();
+    // Should not crash
   });
 
   it('logs out', () => {
