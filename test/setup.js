@@ -2,6 +2,9 @@
 const mongoose = require('mongoose');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 
+// Set timeout to 60 seconds for slow download/startup
+jest.setTimeout(60000);
+
 let mongoServer;
 
 // Setup test database

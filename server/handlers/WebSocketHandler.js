@@ -111,6 +111,9 @@ class WebSocketHandler {
     try {
       console.log(`🚪 用户 ${userId} 离开游戏房间: ${gameId}`);
       
+      // 调用 GameManager 处理离开逻辑（退款、销毁房间等）
+      const result = await this.gameManager.leaveGame(gameId, userId);
+      
       socket.leave(`game:${gameId}`);
       
       // 广播给其他玩家
@@ -118,6 +121,11 @@ class WebSocketHandler {
         userId,
         timestamp: Date.now()
       });
+
+      if (result.success) {
+         // 如果房间被销毁了，可能不需要额外广播，或者可以广播房间已关闭
+         // 这里主要依靠前端收到 player:left 更新列表
+      }
 
     } catch (error) {
       console.error('❌ 离开游戏房间失败:', error);

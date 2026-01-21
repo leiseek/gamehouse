@@ -14,8 +14,9 @@ const route = useRoute();
 const transitionName = ref('fade');
 
 watch(() => route.path, (to, from) => {
-  const toDepth = to.path.split('/').length;
-  const fromDepth = from.path.split('/').length;
+  if (!from) return;
+  const toDepth = to.split('/').length;
+  const fromDepth = from.split('/').length;
   transitionName.value = toDepth < fromDepth ? 'slide-right' : 'slide-left';
 });
 </script>

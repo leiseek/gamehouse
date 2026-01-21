@@ -49,7 +49,6 @@ global.gameManager = gameManager;
 
 // Socket.io 处理程序
 const wsHandler = new WebSocketHandler(io, gameManager);
-wsHandler.setupHandlers();
 
 // API路由
 app.use('/api/auth', authRoutes);

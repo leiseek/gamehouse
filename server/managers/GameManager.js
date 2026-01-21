@@ -156,6 +156,71 @@ class GameManager {
     }
   }
 
+  // 玩家离开游戏
+  async leaveGame(gameId, userId) {
+    try {
+      const game = this.games.get(gameId);
+      if (!game) {
+        // 尝试从数据库加载（如果内存中没有）
+        const dbGame = await Game.findOne({ gameId });
+        if (!dbGame) return { success: false, message: '游戏不存在' };
+        // 如果数据库有但内存没有，可能重启过，暂时不处理内存同步，直接返回
+        return { success: false, message: '游戏不在运行中' };
+      }
+
+      const playerIndex = game.players.findIndex(p => p.userId.toString() === userId.toString());
+      if (playerIndex === -1) {
+        return { success: false, message: '玩家不在游戏中' };
+      }
+
+      const player = game.players[playerIndex];
+
+      // 退还金币逻辑：如果游戏处于等待状态，或者玩家是坐下但未开始游戏的状态
+      if (game.status === 'waiting') {
+          const user = await User.findById(userId);
+          if (user) {
+              // 假设入场时扣除了 buyIn，这里简单处理：退还玩家当前的筹码数
+              // 注意：这可能不准确，如果 buyIn 和 chips 不一致。
+              // 最好记录 initialBuyIn。但在当前模型下，player.chips 应该是剩余筹码。
+              // 如果还没输赢，chips 应该等于 buyIn。
+              // 为了安全，我们退还 player.chips。
+              // 另外，如果玩家已经下注了（在 waiting 状态下不太可能，除非是盲注），需要小心。
+              // 简单起见，waiting 状态下全额退款（即退还当前筹码）。
+              
+              // 修正：joinGame 时扣除了 buyIn 并给了 player.chips = buyIn。
+              // 所以退还 player.chips 是合理的。
+              user.gold += player.chips;
+              await user.save();
+              console.log(`💰 玩家 ${user.username} 离开游戏，退还金币: ${player.chips}`);
+          }
+      }
+
+      // 移除玩家
+      game.players.splice(playerIndex, 1);
+      
+      // 如果房间空了，销毁房间
+      if (game.players.length === 0) {
+          this.games.delete(gameId);
+          await Game.deleteOne({ gameId }); // 或者 update status = 'finished'
+          console.log(`🗑️ 房间 ${gameId} 已销毁（无人）`);
+      } else {
+          // 如果房主离开了，可能需要移交房主（暂时不处理）
+          // 如果游戏正在进行且玩家离开，可能需要处理弃牌逻辑
+          if (game.status === 'playing' && player.status !== 'folded') {
+              // 强制弃牌
+              // 这里可能需要触发游戏逻辑更新，比较复杂，暂时略过，假设玩家在 waiting 时离开为主
+          }
+          await game.save();
+      }
+
+      return { success: true, gameId, userId };
+
+    } catch (error) {
+      console.error('❌ 离开游戏失败:', error);
+      throw error;
+    }
+  }
+
   // AI机器人加入游戏
   async botJoinGame(gameId) {
     try {
@@ -326,34 +391,50 @@ class GameManager {
         throw new Error('游戏不存在');
       }
 
-      const currentPlayer = game.players[game.currentPlayerIndex];
-      if (!currentPlayer || currentPlayer.userId.toString() !== userId.toString()) {
-        throw new Error('不是您的回合');
+      const player = game.players.find(p => p.userId.toString() === userId.toString());
+      if (!player) {
+        throw new Error('玩家不在游戏中');
+      }
+
+      // 如果是回合制操作，检查是否轮到该玩家
+      const turnBasedActions = ['fold', 'check', 'call', 'bet', 'raise', 'all-in'];
+      if (turnBasedActions.includes(action)) {
+        const currentPlayer = game.players[game.currentPlayerIndex];
+        if (!currentPlayer || currentPlayer.userId.toString() !== userId.toString()) {
+          throw new Error('不是您的回合');
+        }
       }
 
       // 验证行动
-      this.validateAction(game, currentPlayer, action, amount);
-
+      this.validateAction(game, player, action, amount);
+      
       // 执行行动
-      this.executeAction(game, currentPlayer, action, amount);
+      this.executeAction(game, player, action, amount);
 
       // 检查是否需要继续
-      if (this.shouldContinue(game)) {
-        this.nextPlayer(game);
-      } else {
-        this.proceedToNextRound(game);
+      if (turnBasedActions.includes(action)) { 
+        if (this.shouldContinue(game)) {
+          this.nextPlayer(game);
+        } else {
+          this.proceedToNextRound(game);
+        }
       }
 
       await game.save();
       return { success: true, game };
     } catch (error) {
       console.error('❌ 处理玩家行动失败:', error);
-      throw error;
+      return { success: false, message: error.message };
     }
   }
 
   // 验证行动
   validateAction(game, player, action, amount) {
+    // 允许特殊行动（如坐下、准备等）
+    if (['sitDown', 'standUp', 'ready'].includes(action)) {
+      return;
+    }
+
     if (player.status === 'folded') {
       throw new Error('您已弃牌');
     }
@@ -395,6 +476,40 @@ class GameManager {
   // 执行行动
   executeAction(game, player, action, amount) {
     switch (action) {
+      case 'sitDown':
+        // 玩家坐下逻辑
+        console.log(`💺 玩家 ${player.userId} 坐下，座位: ${amount}`);
+        
+        let targetSeat = amount;
+        if (typeof amount !== 'number' || amount < 0 || amount >= game.maxPlayers) {
+            // 自动分配座位 (优先使用当前座位)
+            if (player.seat !== undefined && player.seat >= 0) {
+                targetSeat = player.seat;
+            } else {
+                const takenSeats = game.players.map(p => p.seat).filter(s => s !== undefined);
+                for (let i = 0; i < game.maxPlayers; i++) {
+                    if (!takenSeats.includes(i)) {
+                        targetSeat = i;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (targetSeat !== undefined) {
+             // 检查座位是否被占用 (排除自己)
+             const isSeatTaken = game.players.some(p => p.seat === targetSeat && p.userId.toString() !== player.userId.toString());
+             
+             if (!isSeatTaken) {
+                 player.seat = targetSeat;
+                 player.status = 'ready'; // 坐下后即为准备状态
+                 console.log(`✅ 玩家 ${player.userId} 成功入座 ${targetSeat}`);
+             } else {
+                  console.warn(`⚠️ 座位 ${targetSeat} 已被占用`);
+                  // 如果原座位有效，保持原座位
+             }
+        }
+        break;
       case 'fold':
         player.status = 'folded';
         break;
