@@ -1,0 +1,52 @@
+// Global styles
+:root {
+  --primary-color: #1989fa;
+  --bg-color: #f0f2f5;
+  --card-bg: #ffffff;
+  --text-color: #262626;
+  --secondary-text: #8c8c8c;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.p-20 {
+  padding: 20px;
+}
+
+.m-b-20 {
+  margin-bottom: 20px;
+}
+
+.flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+// Modern cards
+.stat-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 1px 2px 0 rgba(0,0,0,0.03), 0 1px 6px -1px rgba(0,0,0,0.02), 0 2px 4px 0 rgba(0,0,0,0.02);
+  transition: all 0.3s;
+  &:hover {
+    box-shadow: 0 3px 6px -4px rgba(0,0,0,0.12), 0 6px 16px 0 rgba(0,0,0,0.08), 0 9px 28px 8px rgba(0,0,0,0.05);
+  }
+}
+
+// Vant overrides
+.van-nav-bar {
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.van-tabbar {
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
+}

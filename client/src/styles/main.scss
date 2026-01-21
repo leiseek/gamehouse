@@ -1,0 +1,78 @@
+// Global styles
+:root {
+  --primary-color: #07c160;
+  --secondary-color: #1989fa;
+  --accent-color: #ff976a;
+  --bg-color: #f7f8fa;
+  --card-bg: #ffffff;
+  --text-color: #323233;
+  --secondary-text: #969799;
+  --danger-color: #ee0a24;
+  --success-color: #07c160;
+  --warning-color: #ff976a;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  font-family: 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.page-container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.p-20 {
+  padding: 20px;
+}
+
+// Glassmorphism effect
+.glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+// Custom animations
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.animate-pulse {
+  animation: pulse 2s infinite;
+}
+
+// Vant overrides for more modern look
+.van-nav-bar {
+  background-color: transparent !important;
+  .van-nav-bar__title {
+    font-weight: 600;
+  }
+}
+
+.van-button--round {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+// Transitions
+.fade-enter-active, .fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+.fade-enter-from, .fade-leave-to {
+  opacity: 0;
+}
