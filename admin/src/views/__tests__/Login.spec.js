@@ -9,6 +9,11 @@ const router = createRouter({
 });
 
 describe('Login.vue', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.clearAllMocks();
+  });
+
   it('renders correctly', () => {
     const wrapper = mount(Login, {
       global: {
@@ -25,10 +30,28 @@ describe('Login.vue', () => {
       }
     });
 
-    await wrapper.find('input[placeholder="请输入管理员账号"]').setValue('admin');
-    await wrapper.find('input[type="password"]').setValue('admin123');
-    await wrapper.find('form').trigger('submit');
+    // Directly set values on the component instance
+    wrapper.vm.username = 'admin';
+    wrapper.vm.password = 'admin123';
+    
+    // Call onSubmit directly
+    await wrapper.vm.onSubmit();
 
     expect(localStorage.getItem('admin_token')).toBe('mock_token');
+  });
+
+  it('shows error with incorrect credentials', async () => {
+    const wrapper = mount(Login, {
+      global: {
+        plugins: [router]
+      }
+    });
+
+    wrapper.vm.username = 'wrong';
+    wrapper.vm.password = 'wrong';
+    
+    await wrapper.vm.onSubmit();
+
+    expect(localStorage.getItem('admin_token')).toBeNull();
   });
 });

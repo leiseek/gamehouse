@@ -1,53 +1,61 @@
 <template>
   <div class="lobby-page page-container">
-    <van-nav-bar title="游戏大厅">
+    <div class="lobby-bg"></div>
+    <van-nav-bar title="游戏大厅" class="glass-header">
       <template #right>
-        <van-icon name="user-o" size="18" @click="router.push('/profile')" />
+        <van-icon name="user-o" size="20" @click="router.push('/profile')" />
       </template>
     </van-nav-bar>
 
-    <div class="user-bar">
+    <div class="user-bar glass m-16">
       <div class="user-info">
-        <van-image round width="40" height="40" :src="userStore.user?.avatar || 'https://fastly.jsdelivr.net/npm/@vant/assets/cat.jpeg'" />
+        <van-image round width="44" height="44" :src="userStore.user?.avatar || 'https://fastly.jsdelivr.net/npm/@vant/assets/cat.jpeg'" />
         <div class="details">
           <div class="username">{{ userStore.user?.username }}</div>
           <div class="gold">
             <van-icon name="gold-coin" color="#ff976a" />
-            {{ userStore.user?.gold }}
+            {{ userStore.user?.gold?.toLocaleString() }}
           </div>
         </div>
       </div>
-      <van-button size="small" type="primary" plain round @click="showCreateGame = true">创建房间</van-button>
+      <van-button size="small" type="success" round @click="showCreateGame = true">
+        <template #icon><van-icon name="plus" /></template>
+        创建房间
+      </van-button>
     </div>
 
-    <van-tabs v-model:active="activeCategory" sticky @change="onCategoryChange">
+    <van-tabs v-model:active="activeCategory" sticky background="transparent" @change="onCategoryChange">
       <van-tab v-for="cat in categories" :key="cat.id" :title="cat.name" :name="cat.id">
         <van-pull-refresh v-model="refreshing" @refresh="onRefresh">
-          <div class="game-list">
+          <div class="game-grid">
             <van-empty v-if="gameList.length === 0" description="暂无游戏，快去创建一个吧" />
-            <div v-for="game in gameList" :key="game._id" class="game-card" @click="handleJoinGame(game)">
-              <div class="game-type" :class="game.gameType">{{ getGameName(game.gameType) }}</div>
-              <div class="game-info">
-                <div class="game-id">ID: {{ game.gameId }}</div>
-                <div class="players">玩家: {{ game.players?.length }}/{{ game.maxPlayers }}</div>
+            <div v-for="game in gameList" :key="game._id" class="game-card glass animate-fade-in" @click="handleJoinGame(game)">
+              <div class="game-badge" :class="game.gameType">{{ getGameName(game.gameType) }}</div>
+              <div class="game-content">
+                <div class="game-title">房间 #{{ game.gameId }}</div>
+                <div class="game-meta">
+                  <span><van-icon name="friends-o" /> {{ game.players?.length }}/{{ game.maxPlayers }}</span>
+                </div>
               </div>
-              <van-button size="small" type="primary" round>加入</van-button>
+              <div class="game-action">
+                <van-button size="small" type="primary" round>立即加入</van-button>
+              </div>
             </div>
           </div>
         </van-pull-refresh>
       </van-tab>
     </van-tabs>
 
-    <van-dialog v-model:show="showCreateGame" title="创建游戏" show-cancel-button @confirm="handleCreateGame">
+    <van-dialog v-model:show="showCreateGame" title="创建新对局" show-cancel-button @confirm="handleCreateGame" class="modern-dialog">
       <van-form class="p-20">
-        <van-field name="gameType" label="游戏类型">
+        <van-field name="gameType" label="游戏选择">
           <template #input>
-            <van-radio-group v-model="newGame.gameType" direction="horizontal">
+            <van-radio-group v-model="newGame.gameType" direction="horizontal" class="game-selector">
               <van-radio v-for="cat in categories.slice(1)" :key="cat.id" :name="cat.id">{{ cat.name }}</van-radio>
             </van-radio-group>
           </template>
         </van-field>
-        <van-field v-model="newGame.settings.buyIn" type="number" name="buyIn" label="买入金额" placeholder="默认1000" />
+        <van-field v-model="newGame.settings.buyIn" type="number" name="buyIn" label="携带金币" placeholder="建议 1,000" />
       </van-form>
     </van-dialog>
   </div>
@@ -69,7 +77,7 @@ const gameList = ref([]);
 const showCreateGame = ref(false);
 
 const categories = [
-  { id: 'all', name: '全部' },
+  { id: 'all', name: '全部分类' },
   { id: 'poker', name: '德州扑克' },
   { id: 'blackjack', name: '21点' },
   { id: 'doudizhu', name: '斗地主' },
@@ -109,8 +117,8 @@ const onRefresh = async () => {
 };
 
 const handleJoinGame = async (game) => {
-  showLoadingToast({ message: '正在加入...', forbidClick: true });
-  const res = await joinGame({ gameId: game.gameId, buyIn: 1000 }); // Default buyIn
+  showLoadingToast({ message: '正在进入...', forbidClick: true });
+  const res = await joinGame({ gameId: game.gameId, buyIn: 1000 });
   closeToast();
   if (res.success) {
     router.push(`/game/${game.gameType}/${game.gameId}`);
@@ -118,7 +126,7 @@ const handleJoinGame = async (game) => {
 };
 
 const handleCreateGame = async () => {
-  showLoadingToast({ message: '正在创建...', forbidClick: true });
+  showLoadingToast({ message: '房间准备中...', forbidClick: true });
   const res = await createGame(newGame.value);
   closeToast();
   if (res.success) {
@@ -133,22 +141,46 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+.lobby-page {
+  position: relative;
+  background-color: #0d1117;
+  color: #fff;
+}
+
+.lobby-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 240px;
+  background: linear-gradient(180deg, #07c160 0%, rgba(7, 193, 96, 0) 100%);
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.glass-header {
+  border: none;
+  background: transparent !important;
+  :deep(.van-nav-bar__title) { color: #fff; }
+  :deep(.van-icon) { color: #fff; }
+}
+
 .user-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 16px;
-  background: white;
-  border-bottom: 1px solid #ebedf0;
-
+  padding: 16px;
+  border-radius: 16px;
+  
   .user-info {
     display: flex;
     align-items: center;
     .details {
       margin-left: 12px;
       .username {
-        font-weight: bold;
+        font-weight: 600;
         font-size: 16px;
+        color: #fff;
       }
       .gold {
         font-size: 14px;
@@ -156,57 +188,101 @@ onMounted(() => {
         display: flex;
         align-items: center;
         gap: 4px;
+        margin-top: 2px;
       }
     }
   }
 }
 
-.game-list {
+.m-16 { margin: 16px; }
+
+.game-grid {
   padding: 12px;
-  display: grid;
-  grid-template-columns: 1fr;
+  display: flex;
+  flex-direction: column;
   gap: 12px;
 }
 
 .game-card {
-  background: white;
-  border-radius: 8px;
+  position: relative;
+  border-radius: 16px;
   padding: 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  transition: transform 0.2s;
 
-  .game-type {
-    width: 80px;
-    height: 40px;
-    border-radius: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
+  &:active {
+    transform: scale(0.98);
+  }
+
+  .game-badge {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 4px 12px;
+    font-size: 10px;
     font-weight: bold;
-    font-size: 14px;
+    border-bottom-right-radius: 12px;
+    text-transform: uppercase;
     
     &.poker { background: #ee0a24; }
     &.blackjack { background: #1989fa; }
     &.doudizhu { background: #ff976a; }
     &.guandan { background: #07c160; }
     &.zhajinhua { background: #7232dd; }
-    &.baccarat { background: #000000; }
+    &.baccarat { background: #000000; border: 1px solid #333; }
   }
 
-  .game-info {
+  .game-content {
     flex: 1;
-    margin: 0 16px;
-    .game-id {
-      font-size: 14px;
-      color: #323233;
+    margin-top: 8px;
+    .game-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
     }
-    .players {
+    .game-meta {
       font-size: 12px;
-      color: #969799;
+      color: rgba(255, 255, 255, 0.6);
+      margin-top: 4px;
+      display: flex;
+      gap: 12px;
     }
   }
+}
+
+.game-selector {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+  :deep(.van-radio) {
+    margin: 4px 0;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-out forwards;
+}
+
+:deep(.van-tabs__nav) {
+  background-color: transparent;
+}
+:deep(.van-tab) {
+  color: rgba(255, 255, 255, 0.6);
+}
+:deep(.van-tab--active) {
+  color: #fff;
+  font-weight: 600;
+}
+:deep(.van-tabs__line) {
+  background-color: #07c160;
 }
 </style>

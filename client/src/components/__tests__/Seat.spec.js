@@ -13,7 +13,8 @@ describe('Seat.vue', () => {
       props: { player }
     });
     expect(wrapper.text()).toContain('testuser');
-    expect(wrapper.text()).toContain('1000');
+    // It's using toLocaleString() now
+    expect(wrapper.text()).toContain('1,000');
   });
 
   it('renders plus icon when seat is empty', () => {
@@ -36,6 +37,6 @@ describe('Seat.vue', () => {
     const wrapper = mount(Seat, {
       props: { player, isActive: true }
     });
-    expect(wrapper.classes()).toContain('active');
+    expect(wrapper.classes()).toContain('is-active');
   });
 });

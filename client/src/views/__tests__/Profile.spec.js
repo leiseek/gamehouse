@@ -31,7 +31,8 @@ describe('Profile.vue', () => {
         plugins: [router]
       }
     });
-    expect(wrapper.find('.username').text()).toBe('testuser');
+    // It's a h3 now
+    expect(wrapper.find('h3').text()).toBe('testuser');
   });
 
   it('calls logout', async () => {

@@ -4,7 +4,7 @@ import Dashboard from '../Dashboard.vue';
 import * as adminApi from '../../api/admin';
 
 vi.mock('../../api/admin', () => ({
-  getStats: vi.fn(() => Promise.resolve({ success: true, data: { onlineUsers: 10, todayRevenue: 5000 } })),
+  getStats: vi.fn(() => Promise.resolve({ success: true, data: { onlineUsers: 10, todayRevenue: 5000, totalUsers: 100, activeGames: 5 } })),
   getActiveGames: vi.fn(() => Promise.resolve({ success: true, data: [] }))
 }));
 
@@ -13,7 +13,10 @@ vi.mock('echarts', () => ({
   init: vi.fn(() => ({
     setOption: vi.fn(),
     resize: vi.fn()
-  }))
+  })),
+  graphic: {
+    LinearGradient: vi.fn()
+  }
 }));
 
 describe('Dashboard.vue', () => {
@@ -23,7 +26,7 @@ describe('Dashboard.vue', () => {
     
     expect(wrapper.text()).toContain('在线用户');
     expect(wrapper.text()).toContain('10');
-    expect(wrapper.text()).toContain('今日营收');
-    expect(wrapper.text()).toContain('5000');
+    expect(wrapper.text()).toContain('今日流水');
+    expect(wrapper.text()).toContain('5,000');
   });
 });
