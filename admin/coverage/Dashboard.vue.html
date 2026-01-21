@@ -23,9 +23,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">92.1% </span>
+                <span class="strong">92.4% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>140/152</span>
+                <span class='fraction'>146/158</span>
             </div>
         
             
@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">92.1% </span>
+                <span class="strong">92.4% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>140/152</span>
+                <span class='fraction'>146/158</span>
             </div>
         
             
@@ -215,7 +215,15 @@
 <a name='L150'></a><a href='#L150'>150</a>
 <a name='L151'></a><a href='#L151'>151</a>
 <a name='L152'></a><a href='#L152'>152</a>
-<a name='L153'></a><a href='#L153'>153</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">1x</span>
+<a name='L153'></a><a href='#L153'>153</a>
+<a name='L154'></a><a href='#L154'>154</a>
+<a name='L155'></a><a href='#L155'>155</a>
+<a name='L156'></a><a href='#L156'>156</a>
+<a name='L157'></a><a href='#L157'>157</a>
+<a name='L158'></a><a href='#L158'>158</a>
+<a name='L159'></a><a href='#L159'>159</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
@@ -287,6 +295,10 @@
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
@@ -373,27 +385,27 @@
       &lt;van-col span="12"&gt;
         &lt;div class="stat-card m-b-16"&gt;
           &lt;div class="label"&gt;在线用户&lt;/div&gt;
-          &lt;div class="value"&gt;{{ stats.onlineUsers || 0 }}&lt;/div&gt;
+          &lt;div class="value"&gt;{{ stats.overview?.onlineUsers || 0 }}&lt;/div&gt;
           &lt;div class="trend up"&gt;↑ 12%&lt;/div&gt;
         &lt;/div&gt;
       &lt;/van-col&gt;
       &lt;van-col span="12"&gt;
         &lt;div class="stat-card m-b-16"&gt;
           &lt;div class="label"&gt;今日流水&lt;/div&gt;
-          &lt;div class="value"&gt;{{ stats.todayRevenue?.toLocaleString() || 0 }}&lt;/div&gt;
+          &lt;div class="value"&gt;{{ stats.overview?.totalGold?.toLocaleString() || 0 }}&lt;/div&gt;
           &lt;div class="trend down"&gt;↓ 5%&lt;/div&gt;
         &lt;/div&gt;
       &lt;/van-col&gt;
       &lt;van-col span="12"&gt;
         &lt;div class="stat-card m-b-16"&gt;
           &lt;div class="label"&gt;总用户数&lt;/div&gt;
-          &lt;div class="value"&gt;{{ stats.totalUsers || 0 }}&lt;/div&gt;
+          &lt;div class="value"&gt;{{ stats.overview?.totalUsers || 0 }}&lt;/div&gt;
         &lt;/div&gt;
       &lt;/van-col&gt;
       &lt;van-col span="12"&gt;
         &lt;div class="stat-card m-b-16"&gt;
           &lt;div class="label"&gt;活跃对局&lt;/div&gt;
-          &lt;div class="value"&gt;{{ stats.activeGames || 0 }}&lt;/div&gt;
+          &lt;div class="value"&gt;{{ stats.overview?.activeGames || 0 }}&lt;/div&gt;
         &lt;/div&gt;
       &lt;/van-col&gt;
     &lt;/van-row&gt;
@@ -422,9 +434,11 @@
 &lt;script setup&gt;
 import { ref, onMounted } from 'vue';
 import * as echarts from 'echarts';
-import { getStats, getActiveGames } from '../api/admin';
+import { getStats, getGames } from '../api/admin';
 &nbsp;
-const stats = ref({});
+const stats = ref({
+  overview: {}
+});
 const recentGames = ref([]);
 const chartRef = ref(null);
 &nbsp;
@@ -466,10 +480,14 @@ onMounted(async () =&gt; {
   initChart();
   try {
     const res = await getStats();
-    if (res.success) stats.value = res.data;
+    if (res.success) {
+      stats.value = res.data;
+    }
     
-    const gamesRes = await getActiveGames();
-    if (gamesRes.success) recentGames.value = gamesRes.data;
+    const gamesRes = await getGames({ status: 'playing', limit: 10 });
+    if (gamesRes.success) {
+      recentGames.value = gamesRes.data.games;
+    }
   } <span class="branch-0 cbranch-no" title="branch not covered" >catch (err) {</span>
 <span class="cstat-no" title="statement not covered" >    console.error(err);</span>
 <span class="cstat-no" title="statement not covered" >  }</span>
@@ -526,7 +544,7 @@ onMounted(async () =&gt; {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-01-21T00:30:23.910Z
+                at 2026-01-21T00:45:25.580Z
             </div>
         <script src="prettify.js"></script>
         <script>

@@ -30,6 +30,13 @@
           <PokerGame v-if="gameType === 'poker' || gameType === 'zhajinhua'" :pot="pot" :communityCards="communityCards" />
           <BlackjackGame v-else-if="gameType === 'blackjack'" :dealerCards="dealerCards" :dealerScore="dealerScore" :pot="pot" />
           <DoudizhuGame v-else-if="gameType === 'doudizhu' || gameType === 'guandan'" :dizhuCards="extraCards" :showDizhuCards="true" :multiplier="multiplier" :lastMove="lastMove" />
+          <BaccaratGame v-else-if="gameType === 'baccarat'" 
+            :bankerCards="dealerCards" 
+            :playerCards="playerCards" 
+            :bankerScore="dealerScore" 
+            :playerScore="playerScore" 
+            :myBet="myBet"
+            @bet="type => handleAction('bet', { type, amount: 100 })" />
           <div v-else class="generic-center">
             <div v-if="pot > 0" class="pot-display animate-pulse">奖池: {{ pot.toLocaleString() }}</div>
             <div v-if="gameStatus === 'waiting'" class="waiting-hint">等待玩家准备...</div>
@@ -41,6 +48,11 @@
           <div class="action-bubble glass">
             <Actions :gameType="gameType" @action="handleAction" @show-raise="showRaise = true" />
           </div>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="chat-layer">
+          <Chat :messages="chatMessages" @send="handleSendMessage" />
         </div>
 
         <!-- Ready Button -->
@@ -87,6 +99,7 @@ import socket from '../utils/socket';
 import Card from '../components/Card.vue';
 import Seat from '../components/game/Seat.vue';
 import Actions from '../components/game/Actions.vue';
+import Chat from '../components/game/Chat.vue';
 import PokerGame from '../components/games/PokerGame.vue';
 import BlackjackGame from '../components/games/BlackjackGame.vue';
 import DoudizhuGame from '../components/games/DoudizhuGame.vue';
@@ -117,9 +130,13 @@ const showInfo = ref(false);
 // Game specific states
 const dealerCards = ref([]);
 const dealerScore = ref(0);
+const playerCards = ref([]);
+const playerScore = ref(0);
 const extraCards = ref([]);
 const multiplier = ref(1);
 const lastMove = ref(null);
+const myBet = ref(null);
+const chatMessages = ref([]);
 
 const gameTitle = computed(() => {
   const titles = {
@@ -150,24 +167,28 @@ const confirmExit = () => {
     confirmButtonText: '狠心离开',
     cancelButtonText: '留下继续'
   }).then(() => {
-    socket.emit('leaveGame', { gameId });
+    socket.emit('game:leave', { gameId, userId: userStore.user?._id });
     router.back();
   }).catch(() => {});
 };
 
 const handleSitDown = (seatIndex) => {
-  socket.emit('sitDown', { gameId, seat: seatIndex });
+  socket.emit('game:action', { gameId, userId: userStore.user?._id, action: 'sitDown', amount: seatIndex });
 };
 
 const handleReady = () => {
-  socket.emit('ready', { gameId });
+  socket.emit('game:action', { gameId, userId: userStore.user?._id, action: 'ready' });
   isReady.value = true;
 };
 
 const handleAction = (action, amount) => {
-  socket.emit('gameAction', { gameId, action, amount });
+  socket.emit('game:action', { gameId, userId: userStore.user?._id, action, amount });
   isMyTurn.value = false;
   showRaise.value = false;
+};
+
+const handleSendMessage = (message) => {
+  socket.emit('game:chat', { gameId, userId: userStore.user?._id, message });
 };
 
 let timer = null;
@@ -185,78 +206,106 @@ const startCountdown = (seconds) => {
 
 onMounted(() => {
   socket.connect(userStore.token);
-  socket.emit('joinGame', { gameId });
+  
+  if (userStore.user) {
+    socket.emit('user:auth', { userId: userStore.user._id, token: userStore.token });
+    socket.emit('game:join', { gameId, userId: userStore.user._id });
+  }
 
-  socket.on('gameState', (state) => {
+  socket.on('game:state', (data) => {
+    const state = data.state;
     loading.value = false;
     gameStatus.value = state.status;
     players.value = state.players;
     communityCards.value = state.communityCards || [];
     pot.value = state.pot || 0;
-    activePlayerId.value = state.activePlayerId;
-    dealerCards.value = state.dealerCards || [];
-    dealerScore.value = state.dealerScore || 0;
+    activePlayerId.value = state.activePlayerId || state.currentPlayerIndex;
+    dealerCards.value = state.dealerCards || state.bankerHand || [];
+    dealerScore.value = state.dealerScore || state.bankerScore || 0;
+    playerCards.value = state.playerCards || state.playerHand || [];
+    playerScore.value = state.playerScore || 0;
     extraCards.value = state.extraCards || [];
     multiplier.value = state.multiplier || 1;
     lastMove.value = state.lastMove || null;
     
     const me = state.players.find(p => p.userId === userStore.user?._id);
     if (me) {
-      isMyTurn.value = state.activePlayerId === userStore.user?._id;
-      isReady.value = me.status === 'ready';
+      isMyTurn.value = activePlayerId.value === userStore.user?._id;
+      isReady.value = me.status === 'ready' || me.status === 'playing';
+      myBet.value = me.currentBet?.type;
     }
     
-    if (state.activePlayerId && state.timeRemaining) {
+    if (state.timeRemaining) {
       startCountdown(state.timeRemaining);
     }
   });
 
-  socket.on('playerJoined', (player) => {
-    players.value.push(player);
+  socket.on('game:update', (update) => {
+    if (update.type === 'playerAction') {
+      const { playerId, action, amount, gameState } = update.data;
+      // Update local state from gameState
+      players.value = gameState.players;
+      pot.value = gameState.pot;
+      activePlayerId.value = gameState.activePlayerId || gameState.currentPlayerIndex;
+      
+      if (playerId === userStore.user?._id) {
+        isMyTurn.value = false;
+      } else if (activePlayerId.value === userStore.user?._id) {
+        isMyTurn.value = true;
+        showToast({ message: '轮到你了', icon: 'bulb-o' });
+      }
+    } else if (update.type === 'roundComplete') {
+      communityCards.value = update.data.communityCards;
+    }
   });
 
-  socket.on('playerLeft', (userId) => {
-    players.value = players.value.filter(p => p.userId !== userId);
+  socket.on('player:joined', (player) => {
+    // If not already in list
+    if (!players.value.find(p => p.userId === player.userId)) {
+      players.value.push(player);
+    }
   });
 
-  socket.on('gameStarted', () => {
+  socket.on('player:left', (data) => {
+    players.value = players.value.filter(p => p.userId !== data.userId);
+  });
+
+  socket.on('game:start', () => {
     gameStatus.value = 'playing';
     showToast({ message: '对局开始', icon: 'play-circle-o' });
   });
 
-  socket.on('turnStarted', (data) => {
-    activePlayerId.value = data.userId;
-    startCountdown(data.timeLimit || 30);
-    if (data.userId === userStore.user?._id) {
-      isMyTurn.value = true;
-      showToast({ message: '轮到你了', icon: 'bulb-o' });
-    }
-  });
-
-  socket.on('gameEnded', (data) => {
+  socket.on('game:finished', (data) => {
     gameStatus.value = 'finished';
     if (timer) clearInterval(timer);
     showConfirmDialog({
       title: '对局结果',
-      message: data.winnerName ? `恭喜 ${data.winnerName} 获得胜利！\n赢取金币: ${data.amount}` : '对局已结束',
+      message: '对局已结束，请查看结算界面',
       showCancelButton: false
     });
   });
 
-  socket.on('error', (err) => {
+  socket.on('game:chat', (data) => {
+    // Find username for display
+    const player = players.value.find(p => p.userId === data.userId);
+    const username = player ? player.username : '系统';
+    chatMessages.value.push({ ...data, username });
+  });
+
+  socket.on('game:error', (err) => {
     showToast({ message: err.message, type: 'fail' });
   });
 });
 
 onUnmounted(() => {
   if (timer) clearInterval(timer);
-  socket.off('gameState');
-  socket.off('playerJoined');
-  socket.off('playerLeft');
-  socket.off('gameStarted');
-  socket.off('turnStarted');
-  socket.off('gameEnded');
-  socket.off('error');
+  socket.off('game:state');
+  socket.off('game:update');
+  socket.off('player:joined');
+  socket.off('player:left');
+  socket.off('game:start');
+  socket.off('game:finished');
+  socket.off('game:error');
 });
 </script>
 
@@ -306,6 +355,28 @@ onUnmounted(() => {
 .seat-7 { bottom: 20%; right: 5%; }
 .seat-8 { bottom: 15%; right: 30%; }
 
+// Specific layouts
+.layout-doudizhu {
+  &.seat-0 { bottom: 10%; left: 50%; transform: translateX(-50%); }
+  &.seat-1 { top: 30%; right: 10%; }
+  &.seat-2 { top: 30%; left: 10%; }
+}
+
+.layout-blackjack {
+  &.seat-0 { bottom: 15%; left: 50%; transform: translateX(-50%); }
+  &.seat-1 { bottom: 25%; left: 20%; }
+  &.seat-2 { bottom: 25%; right: 20%; }
+  &.seat-3 { bottom: 40%; left: 10%; }
+  &.seat-4 { bottom: 40%; right: 10%; }
+}
+
+.layout-guandan {
+  &.seat-0 { bottom: 10%; left: 50%; transform: translateX(-50%); }
+  &.seat-1 { top: 50%; right: 5%; transform: translateY(-50%); }
+  &.seat-2 { top: 10%; left: 50%; transform: translateX(-50%); }
+  &.seat-3 { top: 50%; left: 5%; transform: translateY(-50%); }
+}
+
 .center-area {
   position: absolute;
   top: 45%;
@@ -351,6 +422,13 @@ onUnmounted(() => {
     border-radius: 30px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.5);
   }
+}
+
+.chat-layer {
+  position: absolute;
+  bottom: 100px;
+  left: 16px;
+  z-index: 15;
 }
 
 .bottom-controls {

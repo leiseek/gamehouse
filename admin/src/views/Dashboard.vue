@@ -4,27 +4,27 @@
       <van-col span="12">
         <div class="stat-card m-b-16">
           <div class="label">在线用户</div>
-          <div class="value">{{ stats.onlineUsers || 0 }}</div>
+          <div class="value">{{ stats.overview?.onlineUsers || 0 }}</div>
           <div class="trend up">↑ 12%</div>
         </div>
       </van-col>
       <van-col span="12">
         <div class="stat-card m-b-16">
           <div class="label">今日流水</div>
-          <div class="value">{{ stats.todayRevenue?.toLocaleString() || 0 }}</div>
+          <div class="value">{{ stats.overview?.totalGold?.toLocaleString() || 0 }}</div>
           <div class="trend down">↓ 5%</div>
         </div>
       </van-col>
       <van-col span="12">
         <div class="stat-card m-b-16">
           <div class="label">总用户数</div>
-          <div class="value">{{ stats.totalUsers || 0 }}</div>
+          <div class="value">{{ stats.overview?.totalUsers || 0 }}</div>
         </div>
       </van-col>
       <van-col span="12">
         <div class="stat-card m-b-16">
           <div class="label">活跃对局</div>
-          <div class="value">{{ stats.activeGames || 0 }}</div>
+          <div class="value">{{ stats.overview?.activeGames || 0 }}</div>
         </div>
       </van-col>
     </van-row>
@@ -53,9 +53,11 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import * as echarts from 'echarts';
-import { getStats, getActiveGames } from '../api/admin';
+import { getStats, getGames } from '../api/admin';
 
-const stats = ref({});
+const stats = ref({
+  overview: {}
+});
 const recentGames = ref([]);
 const chartRef = ref(null);
 
@@ -97,10 +99,14 @@ onMounted(async () => {
   initChart();
   try {
     const res = await getStats();
-    if (res.success) stats.value = res.data;
+    if (res.success) {
+      stats.value = res.data;
+    }
     
-    const gamesRes = await getActiveGames();
-    if (gamesRes.success) recentGames.value = gamesRes.data;
+    const gamesRes = await getGames({ status: 'playing', limit: 10 });
+    if (gamesRes.success) {
+      recentGames.value = gamesRes.data.games;
+    }
   } catch (err) {
     console.error(err);
   }

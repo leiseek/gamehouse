@@ -5,7 +5,7 @@ import * as adminApi from '../../api/admin';
 
 vi.mock('../../api/admin', () => ({
   getUsers: vi.fn(),
-  updateUser: vi.fn()
+  updateUserStatus: vi.fn()
 }));
 
 describe('Users.vue', () => {
@@ -18,7 +18,7 @@ describe('Users.vue', () => {
       success: true,
       data: {
         users: [{ _id: '1', username: 'testuser', email: 'test@example.com', gold: 1000, status: 'active' }],
-        total: 1
+        pagination: { total: 1 }
       }
     });
 

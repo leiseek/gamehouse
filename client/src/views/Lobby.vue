@@ -7,6 +7,23 @@
       </template>
     </van-nav-bar>
 
+    <div class="banner-section m-16">
+      <van-swipe class="my-swipe" :autoplay="3000" indicator-color="white" round>
+        <van-swipe-item>
+          <div class="banner-card poker">
+            <h3>德州扑克大赛</h3>
+            <p>赢取百万奖池</p>
+          </div>
+        </van-swipe-item>
+        <van-swipe-item>
+          <div class="banner-card doudizhu">
+            <h3>斗地主挑战赛</h3>
+            <p>每日签到送豪礼</p>
+          </div>
+        </van-swipe-item>
+      </van-swipe>
+    </div>
+
     <div class="user-bar glass m-16">
       <div class="user-info">
         <van-image round width="44" height="44" :src="userStore.user?.avatar || 'https://fastly.jsdelivr.net/npm/@vant/assets/cat.jpeg'" />
@@ -163,6 +180,26 @@ onMounted(() => {
   background: transparent !important;
   :deep(.van-nav-bar__title) { color: #fff; }
   :deep(.van-icon) { color: #fff; }
+}
+
+.banner-section {
+  height: 120px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.banner-card {
+  height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px;
+  color: #fff;
+  h3 { margin: 0; font-size: 18px; }
+  p { margin: 4px 0 0 0; opacity: 0.8; font-size: 12px; }
+  &.poker { background: linear-gradient(90deg, #ee0a24 0%, #ff4d4f 100%); }
+  &.doudizhu { background: linear-gradient(90deg, #ff976a 0%, #ffc069 100%); }
 }
 
 .user-bar {

@@ -4,8 +4,18 @@ import Dashboard from '../Dashboard.vue';
 import * as adminApi from '../../api/admin';
 
 vi.mock('../../api/admin', () => ({
-  getStats: vi.fn(() => Promise.resolve({ success: true, data: { onlineUsers: 10, todayRevenue: 5000, totalUsers: 100, activeGames: 5 } })),
-  getActiveGames: vi.fn(() => Promise.resolve({ success: true, data: [] }))
+  getStats: vi.fn(() => Promise.resolve({ 
+    success: true, 
+    data: { 
+      overview: { 
+        onlineUsers: 10, 
+        totalGold: 5000, 
+        totalUsers: 100, 
+        activeGames: 5 
+      } 
+    } 
+  })),
+  getGames: vi.fn(() => Promise.resolve({ success: true, data: { games: [] } }))
 }));
 
 // Mock echarts

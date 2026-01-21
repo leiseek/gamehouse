@@ -5,7 +5,8 @@ import Settings from '../Settings.vue';
 import * as adminApi from '../../api/admin';
 
 vi.mock('../../api/admin', () => ({
-  getActiveGames: vi.fn(),
+  getGames: vi.fn(),
+  terminateGame: vi.fn(),
   getStats: vi.fn(),
   getUsers: vi.fn()
 }));
@@ -16,9 +17,11 @@ describe('Admin Extra Views', () => {
   });
 
   it('renders Games.vue and fetches games', async () => {
-    adminApi.getActiveGames.mockResolvedValue({
+    adminApi.getGames.mockResolvedValue({
       success: true,
-      data: [{ _id: '1', gameId: 'G1', gameType: 'poker', status: 'playing', players: [], maxPlayers: 9 }]
+      data: {
+        games: [{ _id: '1', gameId: 'G1', gameType: 'poker', status: 'playing', players: [], maxPlayers: 9 }]
+      }
     });
 
     const wrapper = mount(Games);

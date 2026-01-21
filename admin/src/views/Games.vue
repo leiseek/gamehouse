@@ -20,16 +20,16 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
-import { getActiveGames } from '../api/admin';
+import { getGames, terminateGame } from '../api/admin';
 import { showConfirmDialog, showToast } from 'vant';
 
 const gameList = ref([]);
 const refreshing = ref(false);
 
 const fetchGames = async () => {
-  const res = await getActiveGames();
+  const res = await getGames({ limit: 50 });
   if (res.success) {
-    gameList.value = res.data;
+    gameList.value = res.data.games;
   }
 };
 
@@ -51,10 +51,12 @@ const handleTerminate = (game) => {
   showConfirmDialog({
     title: '强制结束游戏',
     message: `确定要强制结束游戏 ${game.gameId} 吗？`
-  }).then(() => {
-    // Mock terminate API call
-    showToast('操作成功');
-    gameList.value = gameList.value.filter(g => g.gameId !== game.gameId);
+  }).then(async () => {
+    const res = await terminateGame(game.gameId);
+    if (res.success) {
+      showToast('操作成功');
+      game.status = 'finished';
+    }
   }).catch(() => {});
 };
 
