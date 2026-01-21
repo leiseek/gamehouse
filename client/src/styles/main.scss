@@ -1,0 +1,39 @@
+// Global styles
+:root {
+  --primary-color: #1989fa;
+  --bg-color: #f7f8fa;
+  --card-bg: #ffffff;
+  --text-color: #323233;
+  --secondary-text: #969799;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+}
+
+.page-container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.p-20 {
+  padding: 20px;
+}
+
+// Transitions
+.fade-enter-active, .fade-leave-active {
+  transition: opacity 0.3s;
+}
+.fade-enter-from, .fade-leave-to {
+  opacity: 0;
+}
